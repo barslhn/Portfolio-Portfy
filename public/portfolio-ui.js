@@ -35,17 +35,17 @@ document.documentElement.lang=lang;document.documentElement.dataset.mode=mode;
 document.getElementById('app').innerHTML=portfolioMarkup(lang,mode);
 const d=data[lang];
 animateWelcome(d.greetings);
-document.querySelectorAll('[data-disclosure]').forEach(e=>e.addEventListener('click',()=>{const key=e.dataset.disclosure;disclosures[key]=!disclosures[key];syncMobile()}));
-syncMobile();
+document.querySelectorAll('[data-disclosure]').forEach(e=>e.addEventListener('click',()=>{const key=e.dataset.disclosure;disclosures[key]=!disclosures[key];syncDisclosures()}));
+syncDisclosures();
 document.querySelectorAll('button[data-lang]').forEach(e=>e.addEventListener('click',()=>{lang=e.dataset.lang;save("lang",lang);render();document.querySelector('button[data-lang='+lang+']').focus()}));
 document.querySelectorAll('button[data-mode]').forEach(e=>e.addEventListener('click',()=>{mode=e.dataset.mode;save("mode",mode);render();document.querySelector('button[data-mode='+mode+']').focus()}));
 }
-function syncMobile(){
+function syncDisclosures(){
   const mobile=smallScreen.matches;
   document.querySelectorAll('[data-disclosure]').forEach(e=>e.setAttribute('aria-expanded',String(disclosures[e.dataset.disclosure])));
-  document.querySelectorAll('[data-mobile-panel]').forEach(e=>{e.hidden=mobile&&!disclosures[e.dataset.mobilePanel]});
+  document.querySelectorAll('[data-mobile-panel]').forEach(e=>{const key=e.dataset.mobilePanel;e.hidden=(key==='tech'||mobile)&&!disclosures[key]});
 }
-smallScreen.addEventListener('change',syncMobile);
+smallScreen.addEventListener('change',syncDisclosures);
 const mobileScroll=document.getElementById('app');
 let touchPoint=null;
 mobileScroll.addEventListener('touchstart',e=>{

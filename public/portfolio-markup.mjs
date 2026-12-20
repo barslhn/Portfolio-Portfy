@@ -29,19 +29,20 @@ const disclosure=(key,label,controls)=>'<button class="details-switch" type="but
 export function portfolioMarkup(lang,mode){
 const d=data[lang],m=mobileCopy[lang],nav=lang==='tr'?labelsTr:labelsEn;
 return `
-<header class="top" id="top"><div class="wrap">
+<div id="top" aria-hidden="true"></div>
+<header class="top"><div class="wrap">
 <a class="brand" href="#top"><span class="mark">Bİ</span>Barış İlhan</a>
 <nav class="nav">${nav.map((t,i)=>'<a href="#'+ids[i]+'">'+t+'</a>').join('')}</nav>
 <div class="toggles"><div class="group" aria-label="${d.languageLabel}">${['tr','en'].map(k=>'<button data-lang="'+k+'" aria-pressed="'+(k===lang)+'">'+k.toUpperCase()+'</button>').join('')}</div><div class="group" aria-label="${d.theme}">${['light','dark'].map((k,i)=>'<button data-mode="'+k+'" aria-pressed="'+(k===mode)+'">'+d.modes[i]+'</button>').join('')}</div></div>
 </div></header>
 <nav class="section-nav-mobile" aria-label="${m.menu}"><div class="wrap">${nav.map((t,i)=>'<a href="#'+ids[i]+'">'+t+'</a>').join('')}</div></nav>
 <main class="wrap">
-<section class="hero"><div><div class="welcome" aria-hidden="true"><span data-greeting>${d.greetings[0]}</span><span class="caret"></span></div><div class="kicker">${d.role}</div><h1>Barış İlhan</h1><p>${d.summary}</p><div class="hero-actions">${button(cvBase+'/cv/baris-ilhan-cv-'+lang+'.pdf',d.cv+'',true)}${button('#project',d.explore+'')}${button(github,'GitHub')}</div></div><aside class="portrait"><img src="/baris.jpg" alt="Barış İlhan"></aside>
+<section class="hero"><div><div class="welcome" aria-hidden="true"><span data-greeting>${d.greetings[0]}</span><span class="caret"></span></div><div class="kicker">${d.role}</div><h1>Barış İlhan</h1><p>${d.summary}</p><div class="hero-actions">${button(cvBase+'/cv/baris-ilhan-cv-'+lang+'.pdf',d.cv+'',true)}${button('#project',d.explore+'')}</div></div><aside class="portrait"><img src="/baris.jpg" alt="Barış İlhan"></aside>
 <div class="mobile-intro"><div class="welcome" aria-hidden="true"><span data-greeting>${d.greetings[0]}</span><span class="caret"></span></div><div class="identity"><img src="/baris.jpg" alt=""><div><h1>Barış İlhan</h1><div class="role">Junior Full-Stack Developer</div></div></div><p class="short-summary">${m.summary}</p><div class="hero-actions">${button(cvBase+'/cv/baris-ilhan-cv-'+lang+'.pdf',m.cv,true)}${button('#project',m.project)}</div></div>
 </section>
 <section class="section" id="project">${header(0,d.featured)}<article class="case"><div class="case-main"><div><div class="micro">Neon Apps Academy · ${d.capstone}</div><h3>Standup Platform</h3><p>${d.problem}</p><div class="link-row"><a class="project-link" href="${github}/Standup-Platform">${d.repo}</a></div></div>
-${disclosure("tech",m.tech,"project-arch project-decisions")}<figure class="arch" id="project-arch" data-mobile-panel="tech"><figcaption class="micro">${d.arch}</figcaption><div class="flow">${['Next.js','NestJS','PostgreSQL'].map((s,i)=>(i?'<span class="arr">→</span>':'')+'<div class="node"><b>'+s+'</b><small>'+d.nodes[i]+'</small></div>').join('')}</div><p><b>Socket.IO</b> → ${d.realtime}</p></figure></div>
-<div class="decisions" id="project-decisions" data-mobile-panel="tech">${d.decisions.map((v,i)=>'<article class="decision"><h4>'+v[0]+'</h4><p>'+v[1]+'</p></article>').join('')}</div></article></section>
+${disclosure("tech",m.tech,"project-arch project-decisions")}<figure class="arch" id="project-arch" data-mobile-panel="tech" hidden><figcaption class="micro">${d.arch}</figcaption><div class="flow">${['Next.js','NestJS','PostgreSQL'].map((s,i)=>(i?'<span class="arr">→</span>':'')+'<div class="node"><b>'+s+'</b><small>'+d.nodes[i]+'</small></div>').join('')}</div><p><b>Socket.IO</b> → ${d.realtime}</p></figure></div>
+<div class="decisions" id="project-decisions" data-mobile-panel="tech" hidden>${d.decisions.map((v,i)=>'<article class="decision"><h4>'+v[0]+'</h4><p>'+v[1]+'</p></article>').join('')}</div></article></section>
 <section class="section" id="experience">${header(1,d.expTitle)}<div class="timeline">${d.exp.map(v=>'<article class="entry"><div class="micro">'+v[0]+'</div><h3>'+v[1]+'</h3><p>'+v[2]+'</p></article>').join('')}</div></section>
 <section class="section" id="skills">${header(2,d.skillsTitle)}<div class="skills">${[
 ['Backend',['Node.js','NestJS','TypeScript','REST API','JWT','Socket.IO']],

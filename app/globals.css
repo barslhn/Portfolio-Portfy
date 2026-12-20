@@ -112,3 +112,21 @@ main .section + .section{margin-top:30px;padding-top:27px;border-top:1px solid v
 :root[data-mode=light] main .section + .section{border-top-color:#aaa9a2}
 
 html{background:var(--bg)}
+
+/* Desktop navigation stays available while reading without covering anchor targets. */
+@media(width > 840px){
+  .top{position:sticky;top:0;z-index:5;background:var(--bg)}
+  main .section{scroll-margin-top:96px}
+}
+
+#project [data-mobile-panel="tech"][hidden]{display:none}
+@media(width > 580px){
+  .case-main{row-gap:14px}
+  .case-main:has(.arch[hidden]){display:block}
+  .case-main .arch{grid-area:1 / 2 / span 2;align-self:start}
+  .case-main .details-switch{display:flex;align-items:center;justify-content:space-between;gap:14px;width:fit-content;min-height:44px;padding:8px 13px;border:1px solid var(--line);border-radius:8px;background:var(--soft);color:var(--ink);font-size:14px;font-weight:690;cursor:pointer}
+  .case-main:has(.arch[hidden]) .details-switch{margin-top:14px}
+  .case-main .details-switch:focus-visible{outline-offset:2px}
+  .case-main .disc-icon{font-size:20px;line-height:1}
+  .case-main .details-switch[aria-expanded=true] .disc-icon{transform:rotate(45deg)}
+}
