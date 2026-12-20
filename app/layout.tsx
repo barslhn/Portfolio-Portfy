@@ -1,12 +1,5 @@
-import { Inter } from "next/font/google";
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
-
-const inter = Inter({
-  subsets: ["latin"],
-  display: "swap",
-  variable: "--font-inter",
-});
 
 const siteUrl = "https://barisilhan.vercel.app";
 
@@ -65,8 +58,8 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   themeColor: [
-    { media: "(prefers-color-scheme: dark)", color: "#0a1120" },
-    { media: "(prefers-color-scheme: light)", color: "#f2f6fc" },
+    { media: "(prefers-color-scheme: dark)", color: "#111721" },
+    { media: "(prefers-color-scheme: light)", color: "#fafaf9" },
   ],
 };
 
@@ -76,28 +69,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="tr" suppressHydrationWarning>
-      <head>
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `(() => {
-              try {
-                const savedTheme = localStorage.getItem('theme');
-                const theme =
-                  savedTheme === 'light' || savedTheme === 'dark'
-                    ? savedTheme
-                    : (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
-                document.documentElement.dataset.theme = theme;
-              } catch {
-                document.documentElement.dataset.theme = 'light';
-              }
-            })();`,
-          }}
-        />
-      </head>
-      <body className={inter.variable}>
-        {children}
-      </body>
+    <html lang="tr" data-mode="dark" suppressHydrationWarning>
+      <body>{children}</body>
     </html>
   );
 }
