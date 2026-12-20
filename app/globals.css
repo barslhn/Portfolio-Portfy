@@ -108,3 +108,5 @@ main .section + .section{margin-top:30px;padding-top:27px;border-top:1px solid v
   .section-nav-mobile a:focus-visible{outline-offset:-2px}
   main .section{scroll-margin-top:100px}
 }
+
+:root[data-mode=light] main .section + .section{border-top-color:#aaa9a2}
