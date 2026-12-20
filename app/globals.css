@@ -110,3 +110,5 @@ main .section + .section{margin-top:30px;padding-top:27px;border-top:1px solid v
 }
 
 :root[data-mode=light] main .section + .section{border-top-color:#aaa9a2}
+
+html{background:var(--bg)}

@@ -63,6 +63,36 @@ export const viewport: Viewport = {
   ],
 };
 
+const bootstrap = `(() => {
+  const query = new URLSearchParams(location.search);
+  const getPreference = (key) => {
+    try { return localStorage.getItem(key); } catch { return null; }
+  };
+  const mode = query.get("mode") || getPreference("baris-portfolio-mode") || getPreference("theme");
+  document.documentElement.dataset.mode = mode === "light" ? "light" : "dark";
+
+  const navigation = performance.getEntriesByType("navigation")[0];
+  const isReload = navigation ? navigation.type === "reload" : performance.navigation?.type === 1;
+  if (!isReload) return;
+  const previousRestoration = history.scrollRestoration;
+  if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+  if (/^#(?:project|experience|skills|certificates|contact)$/.test(location.hash)) {
+    history.replaceState(history.state, "", location.pathname + location.search);
+  }
+  const reset = () => {
+    window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+    const app = document.getElementById("app");
+    if (app) app.scrollTo({ top: 0, left: 0, behavior: "instant" });
+  };
+  document.addEventListener("DOMContentLoaded", reset, { once: true });
+  window.addEventListener("pageshow", () => {
+    requestAnimationFrame(() => {
+      reset();
+      if (previousRestoration) history.scrollRestoration = previousRestoration;
+    });
+  }, { once: true });
+})();`;
+
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -70,6 +100,9 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="tr" data-mode="dark" suppressHydrationWarning>
+      <head>
+        <script id="portfolio-bootstrap" dangerouslySetInnerHTML={{ __html: bootstrap }} />
+      </head>
       <body>{children}</body>
     </html>
   );

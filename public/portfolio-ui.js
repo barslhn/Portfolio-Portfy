@@ -2,9 +2,16 @@ import { data, portfolioMarkup } from './portfolio-markup.mjs';
 function localStorageTheme(){try{return localStorage.getItem('theme')}catch{return null}}
 const params=new URLSearchParams(location.search);
 const pref=(key)=>{try{return localStorage.getItem('baris-portfolio-'+key)}catch{return null}};
-const save=(key,value)=>{try{localStorage.setItem('baris-portfolio-'+key,value)}catch{}};
+const save=(key,value)=>{
+  try{localStorage.setItem('baris-portfolio-'+key,value)}catch{}
+  const url=new URL(location.href);
+  if(url.searchParams.has(key)&&url.searchParams.get(key)!==value){
+    url.searchParams.set(key,value);
+    history.replaceState(history.state,'',url);
+  }
+};
 let lang=(params.get('lang')||pref('lang'))==='en'?'en':'tr';
-let mode=(params.get('mode')||pref('mode')||localStorageTheme())==='light'?'light':'dark';
+let mode=(document.documentElement.dataset.mode||params.get('mode')||pref('mode')||localStorageTheme())==='light'?'light':'dark';
 const smallScreen=matchMedia('(max-width:580px)');
 const disclosures={tech:false,certs:false};
 let welcomeTimer;
