@@ -8,20 +8,19 @@ const inter = Inter({
   variable: "--font-inter",
 });
 
-const siteUrl = "https://portfolio-portfy-34ud.vercel.app";
+const siteUrl = "https://barisilhan.vercel.app";
 
 export const metadata: Metadata = {
-  title: "Barış İlhan | Software Developer",
+  title: "Barış İlhan | Junior Full-Stack Developer",
   description:
-    "Barış İlhan'ın Next.js, NestJS, Spring Boot, TypeScript, PostgreSQL ve Docker odaklı kişisel portföyü; deneyim, sertifikalar, GitHub projeleri ve iletişim bilgileri.",
+    "Barış İlhan'ın Next.js, NestJS, TypeScript, PostgreSQL ve Docker odaklı kişisel portföyü; deneyim, sertifikalar, GitHub projeleri ve iletişim bilgileri.",
   keywords: [
     "Barış İlhan",
     "Baris Ilhan",
-    "Software Developer",
+    "Junior Full-Stack Developer",
     "Full Stack Developer",
     "Next.js",
     "NestJS",
-    "Spring Boot",
     "TypeScript",
     "PostgreSQL",
     "Docker",
@@ -56,8 +55,8 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Barış İlhan | Software Developer",
-    description: "Dark premium personal portfolio built with Next.js.",
+    title: "Barış İlhan | Junior Full-Stack Developer",
+    description: "Junior full-stack developer portfolio featuring Standup Platform.",
     images: ["/baris.jpg"],
   },
 };

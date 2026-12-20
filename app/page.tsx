@@ -6,15 +6,14 @@ import {
   CERTIFICATES,
   EDUCATION,
   EXPERIENCES,
+  FEATURED_PROJECT,
   GITHUB_USERNAME,
   NAV_IDS,
   PROFILE,
-  REFERENCES,
   SKILL_GROUPS,
   TEXT,
   pick,
   type Locale,
-  type Repo,
   type Theme,
 } from "./portfolio-content";
 import {
@@ -35,7 +34,6 @@ import {
   SectionHeader,
   SectionShell,
   SecondaryButton,
-  StarIcon,
   SunIcon,
   cn,
 } from "./portfolio-ui";
@@ -60,69 +58,9 @@ function getStoredLocalePreference(): Locale {
   return window.localStorage.getItem("lang") === "en" ? "en" : "tr";
 }
 
-function getLocalizedSkillItems(items: string[], lang: Locale) {
-  if (lang !== "en") {
-    return items;
-  }
-
-  return items.map((item) => {
-    if (item === "Veri Yapıları") {
-      return "Data Structures";
-    }
-
-    if (item === "Algoritmalar") {
-      return "Algorithms";
-    }
-
-    return item;
-  });
-}
-
-async function fetchRepos(signal: AbortSignal) {
-  const response = await fetch(`https://api.github.com/users/${GITHUB_USERNAME}/repos?sort=updated&per_page=12`, {
-    signal,
-    headers: { Accept: "application/vnd.github+json" },
-  });
-
-  if (!response.ok) {
-    throw new Error("GitHub request failed");
-  }
-
-  return (await response.json()) as Repo[];
-}
-
-function shouldShowLiveDemo(repo: Repo) {
-  if (!repo.homepage) {
-    return false;
-  }
-
-  const normalizedName = repo.name.toLowerCase();
-
-  if (normalizedName === "portfolio-portfy" || normalizedName.includes("portfolio")) {
-    return false;
-  }
-
-  if (typeof window !== "undefined") {
-    try {
-      const currentHost = window.location.hostname.replace(/^www\./, "");
-      const homepageHost = new URL(repo.homepage).hostname.replace(/^www\./, "");
-
-      if (currentHost === homepageHost) {
-        return false;
-      }
-    } catch {
-      return true;
-    }
-  }
-
-  return true;
-}
-
 export default function Home() {
   const [theme, setTheme] = useState<Theme>("dark");
   const [lang, setLang] = useState<Locale>("tr");
-  const [repos, setRepos] = useState<Repo[]>([]);
-  const [repoStatus, setRepoStatus] = useState<"loading" | "ready" | "error">("loading");
   const [activeSection, setActiveSection] = useState<string>("about");
   const [highlightedSection, setHighlightedSection] = useState<string | null>(null);
   const [heroGreetingIndex, setHeroGreetingIndex] = useState(0);
@@ -170,28 +108,6 @@ export default function Home() {
   }, [lang, themeReady]);
 
   useEffect(() => {
-    const controller = new AbortController();
-
-    const loadRepos = async () => {
-      try {
-        setRepoStatus("loading");
-        const data = await fetchRepos(controller.signal);
-        setRepos(data.filter((repo) => !repo.fork && !repo.archived).slice(0, 4));
-        setRepoStatus("ready");
-      } catch {
-        if (!controller.signal.aborted) {
-          setRepoStatus("error");
-          setRepos([]);
-        }
-      }
-    };
-
-    void loadRepos();
-
-    return () => controller.abort();
-  }, []);
-
-  useEffect(() => {
     const sectionIds = [...NAV_IDS];
 
     const updateActiveSection = () => {
@@ -220,7 +136,7 @@ export default function Home() {
       const lastVisibleSection = visibleSections[visibleSections.length - 1];
       const nearPageBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 24;
 
-      if (lastVisibleSection === "references" || lastVisibleSection === "contact") {
+      if (lastVisibleSection === "contact") {
         currentSection = lastVisibleSection;
       }
 
@@ -251,14 +167,9 @@ export default function Home() {
 
   const t = TEXT[lang];
   const currentYear = new Date().getFullYear();
-  const currentCvFile = lang === "tr" ? PROFILE.cv.tr : PROFILE.cv.en;
-  const heroGreetings = lang === "tr" ? ["Merhaba...", "Hos geldin...", "Portfoyume goz at..."] : ["Hello...", "Welcome...", "Take a look around..."];
+  const currentCvFile = PROFILE.cv[lang];
+  const heroGreetings = lang === "tr" ? ["Merhaba...", "Hoş geldin...", "Portföyüme göz at..."] : ["Hello...", "Welcome...", "Take a look around..."];
   const infoCardPhrase = lang === "tr" ? "Bilgi Kartı" : "Info Card";
-  const repoDateFormatter = new Intl.DateTimeFormat(lang === "tr" ? "tr-TR" : "en-US", {
-    day: "2-digit",
-    month: "short",
-    year: "numeric",
-  });
   const isContactFormReady = Object.values(contactForm).every((value) => value.trim().length > 0);
 
   const triggerSectionHighlight = (id: string) => {
@@ -349,13 +260,13 @@ export default function Home() {
     };
 
   const buildContactMessage = () => {
-    const intro = lang === "tr" ? "Portfoy iletişim formundan yeni mesaj:" : "New message from the portfolio contact form:";
+    const intro = lang === "tr" ? "Portföy iletişim formundan yeni mesaj:" : "New message from the portfolio contact form:";
     const labels =
       lang === "tr"
         ? {
             name: "Ad Soyad",
-            contact: "Iletisim",
-            reason: "Iletisim Sebebi",
+            contact: "İletişim",
+            reason: "İletişim Sebebi",
           }
         : {
             name: "Full Name",
@@ -377,7 +288,7 @@ export default function Home() {
       return;
     }
 
-    const subject = encodeURIComponent(lang === "tr" ? "Portfoy Uzerinden Iletisim" : "Portfolio Contact Request");
+    const subject = encodeURIComponent(lang === "tr" ? "Portföy Üzerinden İletişim" : "Portfolio Contact Request");
     const body = encodeURIComponent(buildContactMessage());
     window.location.href = `mailto:${PROFILE.email}?subject=${subject}&body=${body}`;
   };
@@ -409,7 +320,7 @@ export default function Home() {
               type="button"
               onClick={() => setTheme((current) => (current === "dark" ? "light" : "dark"))}
               className="ui-button ui-button--secondary ui-button--inline theme-toggle"
-              aria-label={lang === "tr" ? "Temayi degistir" : "Toggle theme"}
+              aria-label={lang === "tr" ? "Temayı değiştir" : "Toggle theme"}
             >
               <span className="theme-toggle__icon">{themeReady ? theme === "dark" ? <SunIcon /> : <MoonIcon /> : <MoonIcon />}</span>
               <span suppressHydrationWarning>{themeReady ? theme === "dark" ? "Light" : "Dark" : "Theme"}</span>
@@ -422,7 +333,7 @@ export default function Home() {
             <p key={`${lang}-${heroGreetingIndex}`} className="hero-greeting">
               {heroGreetings[heroGreetingIndex]}
             </p>
-            <h1 className="hero-heading-strong">Software Developer · Full Stack</h1>
+            <h1 className="hero-heading-strong">{t.heroRole}</h1>
             <p className="hero-summary">{t.heroSummary}</p>
 
             <div className="hero-actions">
@@ -517,9 +428,9 @@ export default function Home() {
         <div className="space-y-4">
           <Card tone="accent" className="p-6 sm:p-8">
             <CardHeader
-              eyebrow={EXPERIENCES[0].period}
+              eyebrow={pick(EXPERIENCES[0].period, lang)}
               title={pick(EXPERIENCES[0].role, lang)}
-              subtitle={pick(EXPERIENCES[0].company, lang)}
+              subtitle={EXPERIENCES[0].company}
               titleClassName="text-3xl sm:text-4xl"
             />
             <BulletList items={EXPERIENCES[0].bullets[lang]} split />
@@ -527,14 +438,14 @@ export default function Home() {
 
           <div className="grid gap-4 lg:grid-cols-2">
             {EXPERIENCES.slice(1).map((job) => (
-              <Card key={`${job.company.tr}-${job.period}`} className="h-full">
+              <Card key={`${job.company}-${job.period}`} className="h-full">
                 <CardHeader
-                  eyebrow={job.period}
+                  eyebrow={pick(job.period, lang)}
                   title={pick(job.role, lang)}
-                  subtitle={pick(job.company, lang)}
+                  subtitle={job.company}
                   titleClassName="text-2xl"
                 />
-                <BulletList items={job.bullets[lang].slice(0, 2)} />
+                <BulletList items={job.bullets[lang]} />
               </Card>
             ))}
           </div>
@@ -547,7 +458,7 @@ export default function Home() {
           {SKILL_GROUPS.map((group) => (
             <article key={group.title.tr} className="skill-group">
               <h3 className="skill-group__title">{pick(group.title, lang)}</h3>
-              <p className="skill-group__items">{getLocalizedSkillItems(group.items, lang).join(" · ")}</p>
+              <p className="skill-group__items">{group.items.join(" · ")}</p>
             </article>
           ))}
         </div>
@@ -595,97 +506,23 @@ export default function Home() {
           }
         />
 
-        <div>
-          {repoStatus === "loading" && (
-            <Card>
-              <p className="card-copy">{t.projectsLoading}</p>
-            </Card>
-          )}
-
-          {repoStatus === "error" && (
-            <Card>
-              <p className="card-copy">{t.projectsError}</p>
-            </Card>
-          )}
-
-          {repoStatus === "ready" && repos.length === 0 && (
-            <Card>
-              <p className="card-copy">{t.projectsEmpty}</p>
-            </Card>
-          )}
-
-          {repoStatus === "ready" && repos.length > 0 && (
-            <div className="grid gap-4 lg:grid-cols-2">
-              {repos.map((repo, index) => {
-                const showLiveDemo = shouldShowLiveDemo(repo);
-
-                return (
-                  <Card key={repo.id} tone={index === 0 ? "accent" : "default"} variant="product" className="project-card">
-                    <div className="project-card__meta">
-                      <Badge>{repo.language ?? "Code"}</Badge>
-                      <span className="project-card__stat">
-                        <StarIcon />
-                        {repo.stargazers_count}
-                      </span>
-                    </div>
-
-                    <CardHeader title={repo.name} titleClassName="text-[1.6rem]" />
-                    <p className="card-copy">{repo.description || t.noDescription}</p>
-
-                    <div className="project-card__footer">
-                      <p className="section-kicker">
-                        {t.projectsUpdated} {repoDateFormatter.format(new Date(repo.updated_at))}
-                      </p>
-
-                      <div className="project-card__actions">
-                        <PrimaryButton href={repo.html_url} target="_blank" rel="noreferrer" icon={<ArrowUpRightIcon />}>
-                          {t.projectsOpen}
-                        </PrimaryButton>
-                        {showLiveDemo ? (
-                          <SecondaryButton href={repo.homepage ?? ""} target="_blank" rel="noreferrer" icon={<ArrowUpRightIcon />}>
-                            {t.projectsLive}
-                          </SecondaryButton>
-                        ) : null}
-                      </div>
-                    </div>
-                  </Card>
-                );
-              })}
-            </div>
-          )}
-        </div>
-      </SectionShell>
-
-      <SectionShell id="references" tone="subtle" className={sectionHighlightClass("references")}>
-        <Eyebrow>{t.referencesTitle}</Eyebrow>
-        <div className="reference-list">
-          {REFERENCES.map((reference) => (
-            <Card key={reference.email} className="h-full">
-              <CardHeader
-                title={reference.name}
-                subtitle={pick(reference.title, lang)}
-                titleClassName="text-lg"
-              />
-              <p className="card-copy">{pick(reference.company, lang)}</p>
-              <div className="reference-card__actions">
-                <SecondaryButton
-                  href={`tel:${reference.phone.replace(/\s+/g, "")}`}
-                  icon={<PhoneIcon />}
-                  className="ui-button--inline reference-action"
-                >
-                  {lang === "tr" ? "Ara" : "Call"}
-                </SecondaryButton>
-                <SecondaryButton
-                  href={`mailto:${reference.email}`}
-                  icon={<MailIcon />}
-                  className="ui-button--inline reference-action"
-                >
-                  {lang === "tr" ? "E-posta" : "E-mail"}
-                </SecondaryButton>
-              </div>
-            </Card>
-          ))}
-        </div>
+        <Card tone="accent" variant="product" className="project-card">
+          <CardHeader
+            title={FEATURED_PROJECT.name}
+            subtitle={pick(FEATURED_PROJECT.subtitle, lang)}
+            titleClassName="text-[1.6rem]"
+          />
+          <p className="card-copy">{pick(FEATURED_PROJECT.summary, lang)}</p>
+          <BulletList items={FEATURED_PROJECT.bullets[lang]} />
+          <div className="flex flex-wrap gap-2">
+            {FEATURED_PROJECT.stack.map((item) => <Badge key={item}>{item}</Badge>)}
+          </div>
+          <div className="project-card__actions">
+            <PrimaryButton href={FEATURED_PROJECT.github} target="_blank" rel="noreferrer" icon={<ArrowUpRightIcon />}>
+              {t.projectsOpen}
+            </PrimaryButton>
+          </div>
+        </Card>
       </SectionShell>
 
       <SectionShell id="contact" tone="subtle" className={sectionHighlightClass("contact")}>
@@ -693,7 +530,7 @@ export default function Home() {
         <div className="contact-layout">
           <div className="contact-action-stack">
             <SecondaryButton href={`mailto:${PROFILE.email}`} icon={<MailIcon />} className="contact-action-button">
-              {lang === "tr" ? "E-posta Gonder" : "Send E-mail"}
+              {lang === "tr" ? "E-posta Gönder" : "Send E-mail"}
             </SecondaryButton>
             <SecondaryButton href={PROFILE.phoneHref} icon={<PhoneIcon />} className="contact-action-button">
               {lang === "tr" ? "Telefon Et" : "Call"}
@@ -702,17 +539,17 @@ export default function Home() {
 
           <form className="contact-form" onSubmit={(event) => event.preventDefault()}>
             <label className="contact-field">
-              <span className="contact-field__label">{lang === "tr" ? "Adiniz Soyadiniz" : "Full Name"}</span>
+              <span className="contact-field__label">{lang === "tr" ? "Adınız Soyadınız" : "Full Name"}</span>
               <input
                 className="contact-field__control"
                 value={contactForm.name}
                 onChange={updateContactField("name")}
-                placeholder={lang === "tr" ? "Isminizi girin" : "Enter your name"}
+                placeholder={lang === "tr" ? "İsminizi girin" : "Enter your name"}
               />
             </label>
 
             <label className="contact-field">
-              <span className="contact-field__label">{lang === "tr" ? "Iletisiminiz" : "Your Contact"}</span>
+              <span className="contact-field__label">{lang === "tr" ? "İletişiminiz" : "Your Contact"}</span>
               <input
                 className="contact-field__control"
                 value={contactForm.contact}
@@ -722,21 +559,21 @@ export default function Home() {
             </label>
 
             <label className="contact-field">
-              <span className="contact-field__label">{lang === "tr" ? "Iletisim Sebebiniz" : "Reason for Contact"}</span>
+              <span className="contact-field__label">{lang === "tr" ? "İletişim Sebebiniz" : "Reason for Contact"}</span>
               <textarea
                 className="contact-field__control contact-field__control--textarea"
                 value={contactForm.reason}
                 onChange={updateContactField("reason")}
-                placeholder={lang === "tr" ? "Kisa mesajinizi yazin" : "Write a short message"}
+                placeholder={lang === "tr" ? "Kısa mesajınızı yazın" : "Write a short message"}
               />
             </label>
 
             <div className="contact-form__actions">
               <button type="button" className="ui-button ui-button--primary" onClick={openMailDraft} disabled={!isContactFormReady}>
-                {lang === "tr" ? "Mail ile Gonder" : "Send by Mail"}
+                {lang === "tr" ? "Mail ile Gönder" : "Send by Mail"}
               </button>
               <button type="button" className="ui-button ui-button--secondary" onClick={openWhatsAppDraft} disabled={!isContactFormReady}>
-                {lang === "tr" ? "WhatsApp ile Gonder" : "Send by WhatsApp"}
+                {lang === "tr" ? "WhatsApp ile Gönder" : "Send by WhatsApp"}
               </button>
             </div>
           </form>
@@ -747,7 +584,7 @@ export default function Home() {
         <p className="footer-shell__name">
           <span>(c)</span> {currentYear} {PROFILE.name}
         </p>
-        <p className="footer-shell__role">Software Developer · Full Stack</p>
+        <p className="footer-shell__role">{t.heroRole}</p>
       </footer>
     </PageShell>
   );
