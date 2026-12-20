@@ -99,3 +99,12 @@ main .section + .section{margin-top:30px;padding-top:27px;border-top:1px solid v
   #experience .timeline{gap:19px}
   #skills .skills{gap:14px}
 }
+
+.section-nav-mobile{display:none}
+@media(max-width:840px){
+  .section-nav-mobile{display:block;position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+  .section-nav-mobile .wrap{display:flex;align-items:center;justify-content:space-between;gap:0 5px;flex-wrap:wrap}
+  .section-nav-mobile a{display:inline-flex;align-items:center;min-height:44px;padding:0 2px;color:var(--muted);font-size:.8125rem;font-weight:660}
+  .section-nav-mobile a:focus-visible{outline-offset:-2px}
+  main .section{scroll-margin-top:100px}
+}

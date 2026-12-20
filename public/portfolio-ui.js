@@ -6,7 +6,6 @@ const save=(key,value)=>{try{localStorage.setItem('baris-portfolio-'+key,value)}
 let lang=(params.get('lang')||pref('lang'))==='en'?'en':'tr';
 let mode=(params.get('mode')||pref('mode')||localStorageTheme())==='light'?'light':'dark';
 const smallScreen=matchMedia('(max-width:580px)');
-let openMenu=false;
 const disclosures={tech:false,certs:false};
 let welcomeTimer;
 function animateWelcome(phrases) {
@@ -29,8 +28,6 @@ document.documentElement.lang=lang;document.documentElement.dataset.mode=mode;
 document.getElementById('app').innerHTML=portfolioMarkup(lang,mode);
 const d=data[lang];
 animateWelcome(d.greetings);
-document.querySelector('.menu-toggle').addEventListener('click',()=>{openMenu=!openMenu;syncMobile()});
-document.querySelectorAll('.mobile-nav a').forEach(e=>e.addEventListener('click',()=>{openMenu=false;syncMobile();const section=document.querySelector(e.getAttribute('href'));section.tabIndex=-1;section.focus({preventScroll:true})}));
 document.querySelectorAll('[data-disclosure]').forEach(e=>e.addEventListener('click',()=>{const key=e.dataset.disclosure;disclosures[key]=!disclosures[key];syncMobile()}));
 syncMobile();
 document.querySelectorAll('button[data-lang]').forEach(e=>e.addEventListener('click',()=>{lang=e.dataset.lang;save("lang",lang);render();document.querySelector('button[data-lang='+lang+']').focus()}));
@@ -38,13 +35,10 @@ document.querySelectorAll('button[data-mode]').forEach(e=>e.addEventListener('cl
 }
 function syncMobile(){
   const mobile=smallScreen.matches;
-  document.querySelector('.menu-toggle').setAttribute('aria-expanded',String(mobile&&openMenu));
-  document.querySelector('.mobile-nav').hidden=!(mobile&&openMenu);
   document.querySelectorAll('[data-disclosure]').forEach(e=>e.setAttribute('aria-expanded',String(disclosures[e.dataset.disclosure])));
   document.querySelectorAll('[data-mobile-panel]').forEach(e=>{e.hidden=mobile&&!disclosures[e.dataset.mobilePanel]});
 }
-smallScreen.addEventListener('change',()=>{openMenu=false;syncMobile()});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&openMenu){openMenu=false;syncMobile();document.querySelector('.menu-toggle').focus()}});
+smallScreen.addEventListener('change',syncMobile);
 const mobileScroll=document.getElementById('app');
 let touchPoint=null;
 mobileScroll.addEventListener('touchstart',e=>{
